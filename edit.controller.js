@@ -9,9 +9,9 @@
 (function () {
     angular
         .module('cybersponse')
-        .controller('editFirewallOwnerDashboard100Ctrl', editFirewallOwnerDashboard100Ctrl);
+        .controller('editFirewallOwnerDashboard101Ctrl', editFirewallOwnerDashboard101Ctrl);
 
-    editFirewallOwnerDashboard100Ctrl.$inject = [
+    editFirewallOwnerDashboard101Ctrl.$inject = [
         '$scope',
         '$uibModalInstance',
         'config',
@@ -19,7 +19,7 @@
         'Entity'
     ];
 
-    function editFirewallOwnerDashboard100Ctrl(
+    function editFirewallOwnerDashboard101Ctrl(
         $scope,
         $uibModalInstance,
         config,

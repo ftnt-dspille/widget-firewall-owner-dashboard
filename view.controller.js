@@ -8,14 +8,24 @@
 
 (function () {
     angular.module('cybersponse')
-        .controller('firewallOwnerDashboard100Ctrl', firewallOwnerDashboard100Ctrl);
+        .controller('firewallOwnerDashboard101Ctrl', firewallOwnerDashboard101Ctrl);
 
-    firewallOwnerDashboard100Ctrl.$inject = ['$scope', 'config', '$rootScope', '$filter', '$http', 'usersService', 'Query', 'API', 'mockDataService'];
+    firewallOwnerDashboard101Ctrl.$inject = ['$scope', 'config', '$rootScope', '$filter', '$http', 'usersService', 'Query', 'API', 'mockDataService', 'widgetBasePath'];
 
-    function firewallOwnerDashboard100Ctrl($scope, config, $rootScope, $filter, $http, usersService, Query, API, mockDataService) {
+    function firewallOwnerDashboard101Ctrl($scope, config, $rootScope, $filter, $http, usersService, Query, API, mockDataService, widgetBasePath) {
         var DEFAULT_LOOKBACK_DAYS = 30;
         var DEFAULT_QUERY_LIMIT = 500;
         var CURRENT_USER_EMAIL_KEY = 'firewallOwnerDashboard.currentUserEmail';
+        // The stylesheet: a <link> in the template is not loaded by $compile, so the controller adds it from the widget's
+        // own base path (the folder is widgetAssets, lower case: the server is case-sensitive).
+        (function loadStylesheet() {
+            if (document.getElementById('firewallOwnerDashboard-css')) return;
+            var link = document.createElement('link');
+            link.id = 'firewallOwnerDashboard-css';
+            link.rel = 'stylesheet';
+            link.href = widgetBasePath + 'widgetAssets/css/firewallOwnerDashboard.css';
+            document.head.appendChild(link);
+        })();
         $scope.announcements = mockDataService.getAnnouncements();
 
         $scope.config = config || {};
@@ -215,7 +225,9 @@
         /**
          * Use mock data for demonstration
          */
-        function _useMockData() {
+        function _useMockData(reason) {
+            // Said on the dashboard, not only in the console: the demo rows are not the customer's devices.
+            $scope.dataNotice = reason ? 'Live firewall_devices data is not available (' + reason + '). Showing demo data.' : '';
             var mockFirewalls = mockDataService.getFirewalls();
             var mockPoliciesByFw = mockDataService.getPoliciesByFirewall();
             _applyFirewalls(mockFirewalls, mockPoliciesByFw);
@@ -270,7 +282,7 @@
 
                 if (!members.length) {
                     console.warn('No firewall_devices records returned from query, using mock data');
-                    _useMockData();
+                    _useMockData('the query returned no records');
                     return;
                 }
 
@@ -279,7 +291,7 @@
                 _applyFirewalls(firewalls, policiesByFw);
             }).catch(function (error) {
                 console.error('Error fetching firewall_devices:', error);
-                _useMockData();
+                _useMockData('the query was refused: HTTP ' + (error && error.status ? error.status : 'error'));
             }).finally(function () {
                 $scope.processing = false;
             });
@@ -318,7 +330,6 @@
             if ($scope.currentUserEmail) {
                 window.localStorage.setItem(CURRENT_USER_EMAIL_KEY, $scope.currentUserEmail);
             }
-            const mockData = require('./WidgetAssets/js/mockData');
         }
 
         /**
